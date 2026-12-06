@@ -1033,7 +1033,8 @@
 
           <div class="mission-line">
             <strong>Time is moving. Make it count.</strong>
-            <span id="targetText">Configurable target · 02 May 2027</span>
+            <span id="targetText">Session 1 begins · 20 Jan 2027</span>
+            <span id="sessionSchedule">Session 1: 20–24 &amp; 28 Jan 2027 · Session 2: 2–7 Apr 2027</span>
           </div>
         </div>
 
@@ -1220,7 +1221,7 @@
             <input id="studentName" placeholder="Aspirant">
           </div>
           <div class="field">
-            <label for="targetDate">Configurable target date</label>
+            <label for="targetDate">Countdown target date (defaults to Session 1)</label>
             <input id="targetDate" type="date">
           </div>
           <div class="field">
@@ -1268,7 +1269,7 @@
     const STORAGE_KEY = "project-singularity-v1";
     const defaultState = {
       name: "Aspirant",
-      targetDate: "2027-05-02",
+      targetDate: "2027-01-20",
       preparationStart: "2026-01-01",
       accent: "#56e6ff",
       sound: false,
@@ -1295,6 +1296,12 @@
       state.chapters = { ...defaultState.chapters, ...(state.chapters || {}) };
     } catch {
       state = structuredClone(defaultState);
+    }
+
+    // Migrate the previous incorrect default countdown date for returning visitors.
+    if (state.targetDate === "2027-05-02") {
+      state.targetDate = defaultState.targetDate;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
     const $ = selector => document.querySelector(selector);
@@ -1394,7 +1401,7 @@
       const elapsed = now - start;
       const percent = total > 0 ? Math.max(0, Math.min(100, elapsed / total * 100)) : 100;
       $("#elapsedPercent").textContent = `${percent.toFixed(1)}%`;
-      $("#targetText").textContent = `Configurable target · ${target.toLocaleDateString("en-GB", { day:"2-digit", month:"short", year:"numeric" })}`;
+      $("#targetText").textContent = `Countdown target · ${target.toLocaleDateString("en-GB", { day:"2-digit", month:"short", year:"numeric" })}`;
     }
 
     setInterval(updateClock, 1000);
